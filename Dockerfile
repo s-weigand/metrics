@@ -10,18 +10,16 @@ RUN set -x \
   && apt-get install -y --no-install-recommends wget ca-certificates \
   && wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb \
   && apt-get install -y --no-install-recommends ./google-chrome-stable_current_amd64.deb fonts-ipafont-gothic fonts-wqy-zenhei fonts-thai-tlwg fonts-kacst fonts-freefont-ttf libxss1 \
+  # Install ruby to support github licensed gem
+  && apt-get install -y ruby-full git g++ cmake pkg-config libssl-dev \
   && rm -rf ./google-chrome-stable_current_amd64.deb /var/lib/apt/lists/*
 
 # Install deno for miscellaneous scripts
 # TODO: pin major deno version
 COPY --from=denoland/deno:bin /deno /usr/local/bin/deno
 
-# Install licensed through pkgx
-# TODO: pin major pkgx version
-COPY --from=pkgxdev/pkgx:busybox /usr/local/bin/pkgx /usr/local/bin/pkgx
-COPY --chmod=+x <<EOF /usr/local/bin/licensed
-#!/usr/bin/env -S pkgx --shebang --quiet +github.com/licensee/licensed@5 -- licensed
-EOF
+# Install licensed through gem
+RUN gem install licensed
 RUN licensed --version
 
 # Environment variables
